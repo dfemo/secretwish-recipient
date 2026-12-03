@@ -18,10 +18,10 @@ export default function PrivacyPage() {
       <PageHeader title="Privacy & settings" description="Control how gifts reach you and what people can see." />
       <div className="grid gap-6 lg:grid-cols-2">
         <ProfileDetails
-          description="Your phone and city let VeilWish (SecretWish), vendors and couriers reach you, even for cash gifts. Your address is only needed for physical gifts."
+          description="Your phone and city let VeilWish, vendors and couriers reach you, even for cash gifts. Your address is only needed for physical gifts."
           notice={<Notice tone="plum" icon={ShieldCheck}>Senders never see your address — only your first name and city.</Notice>}
         />
-        <NotificationPreferences />
+        <NotificationPreferences forRecipient orderHint="When something special is on its way to you." />
       </div>
 
       <Card className="mt-6">

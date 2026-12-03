@@ -61,7 +61,7 @@ export function CloseWishlistModal({ list, open, onClose, onClosed }: { list: Wi
       </Field>
       {!isPrivate && (
         <div className="mt-4">
-          <Switch checked={showPublicly} onChange={setShowPublicly} label="Show my message on the wishlist page" description="Anyone viewing the list, including on the SecretWish website, will see it." />
+          <Switch checked={showPublicly} onChange={setShowPublicly} label="Show my message on the wishlist page" description="Anyone viewing the list, including on the VeilWish website, will see it." />
         </div>
       )}
       <Notice className="mt-4" tone="warning">You can&apos;t reopen it yourself. If you change your mind, contact support.</Notice>

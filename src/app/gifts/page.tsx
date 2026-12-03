@@ -116,6 +116,7 @@ function IncomingGift({ gift }: { gift: Gift }) {
   const [result, setResult] = useState<VerifyResult | null>(null);
   const [demoCode, setDemoCode] = useState<string | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
+  const { meta } = useSession();
   const toast = useToast();
   const verify = useMutation(() => api<VerifyResult>(`/recipient/gifts/${gift.id}/verify`, { method: "POST", body: { code } }));
   const issue = useMutation(() => api<{ code: string }>(`/demo/orders/${gift.id}/issue-code`, { method: "POST" }));
@@ -204,16 +205,18 @@ function IncomingGift({ gift }: { gift: Gift }) {
               <button type="button" className="mt-3 text-xs font-semibold text-plum-700 hover:underline" onClick={() => setHelpOpen(true)}>Lost your code?</button>
             )}
 
-            <div className="mt-4 rounded-xl border border-dashed border-gold-400 bg-gold-100/40 p-3 text-[12px] text-gold-700">
-              <p className="flex items-center gap-1.5 font-semibold"><FlaskConical className="size-3.5" aria-hidden /> Demo helper (development API only)</p>
-              <p className="mt-0.5">In real life the code is printed on the card in your gift. For testing, issue one here — it&apos;s generated and hashed on the server, never stored in this app.</p>
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                <Button size="sm" variant="secondary" loading={issue.pending} onClick={async () => { const r = await issue.run(); if (r) { setDemoCode(r.code); setResult(null); } }}>Get demo code</Button>
-                <Button size="sm" variant="ghost" loading={expire.pending} onClick={async () => { await expire.run(); setDemoCode(null); toast({ tone: "info", title: "Code expired (demo)", body: "Try verifying to see the expired state." }); }}>Expire code</Button>
-                {demoCode && <code className="rounded-lg bg-white px-2 py-1 font-mono text-sm font-bold tracking-widest text-plum-900">{demoCode}</code>}
+            {meta?.demoEnabled && (
+              <div className="mt-4 rounded-xl border border-dashed border-gold-400 bg-gold-100/40 p-3 text-[12px] text-gold-700">
+                <p className="flex items-center gap-1.5 font-semibold"><FlaskConical className="size-3.5" aria-hidden /> Demo helper (development API only)</p>
+                <p className="mt-0.5">In real life the code is printed on the card in your gift. For testing, issue one here — it&apos;s generated and hashed on the server, never stored in this app.</p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <Button size="sm" variant="secondary" loading={issue.pending} onClick={async () => { const r = await issue.run(); if (r) { setDemoCode(r.code); setResult(null); } }}>Get demo code</Button>
+                  <Button size="sm" variant="ghost" loading={expire.pending} onClick={async () => { await expire.run(); setDemoCode(null); toast({ tone: "info", title: "Code expired (demo)", body: "Try verifying to see the expired state." }); }}>Expire code</Button>
+                  {demoCode && <code className="rounded-lg bg-white px-2 py-1 font-mono text-sm font-bold tracking-widest text-plum-900">{demoCode}</code>}
+                </div>
+                {issue.error && <p className="mt-1">{issue.error.message}</p>}
               </div>
-              {issue.error && <p className="mt-1">{issue.error.message}</p>}
-            </div>
+            )}
           </div>
         ) : (
           <div className="flex items-center gap-3 rounded-2xl bg-ivory-100 p-4 text-sm text-ink-700">

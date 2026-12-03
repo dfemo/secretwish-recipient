@@ -22,8 +22,8 @@ const statusLabel: Record<string, { label: string; tone: "success" | "warning" |
   Received: { label: "Received", tone: "success" },
 };
 
-/** PayoutPending means the sender has paid and SecretWish still has to transfer it; whether it's waiting on you depends on your bank details. */
-const pendingLabel = (hasAccount: boolean) => (hasAccount ? { label: "SecretWish is sending it", tone: "plum" as const } : { label: "Waiting for your bank details", tone: "warning" as const });
+/** PayoutPending means the sender has paid and VeilWish still has to transfer it; whether it's waiting on you depends on your bank details. */
+const pendingLabel = (hasAccount: boolean) => (hasAccount ? { label: "VeilWish is sending it", tone: "plum" as const } : { label: "Waiting for your bank details", tone: "warning" as const });
 
 /** Money people have sent instead of a gift, and the bank account it's paid into (simulated transfers, like vendor payouts). */
 export function CashGiftsPanel() {
@@ -43,7 +43,7 @@ export function CashGiftsPanel() {
         )}
         {loading && <Spinner />}
         {error && <ErrorState error={error} onRetry={reload} />}
-        {items?.length === 0 && <EmptyState icon={Banknote} title="No cash gifts yet" description="Add a “Cash instead” wish to any list, and gifters can send money through SecretWish." />}
+        {items?.length === 0 && <EmptyState icon={Banknote} title="No cash gifts yet" description="Add a “Cash instead” wish to any list, and gifters can send money through VeilWish." />}
         <ul className="space-y-3">
           {items?.map((g) => (
             <li key={g.id}>

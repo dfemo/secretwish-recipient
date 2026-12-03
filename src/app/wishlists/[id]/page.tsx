@@ -88,7 +88,7 @@ export default function WishlistDetail() {
             </span>
           </Notice>
         ) : (
-          <Notice className="mb-5" tone="warning" title="SecretWish closed this wishlist">
+          <Notice className="mb-5" tone="warning" title="VeilWish closed this wishlist">
             Since {date(w.closedAt)}, nobody can send gifts from it. Contact support if you think this is a mistake.
           </Notice>
         ))}
@@ -97,9 +97,9 @@ export default function WishlistDetail() {
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-display text-4xl font-semibold text-plum-900">{w.title}</h1>
             <StatusBadge status={w.visibility} />
-            {w.viaHub && <Badge tone="info">To be delivered by a SecretWish agent</Badge>}
+            {w.viaHub && <Badge tone="info">To be delivered by a VeilWish agent</Badge>}
             {w.isBirthday && <Badge tone="gold" icon={CalendarHeart}>Birthday list</Badge>}
-            {w.blacklisted && <Badge tone="danger">Paused by SecretWish</Badge>}
+            {w.blacklisted && <Badge tone="danger">Paused by VeilWish</Badge>}
           </div>
           <p className="mt-1 flex flex-wrap items-center gap-3 text-sm text-ink-500">
             {w.occasion && (
@@ -124,7 +124,7 @@ export default function WishlistDetail() {
 
       {w.blacklisted && (
         <Notice tone="danger" className="mb-6" title="Gifting is paused on this list">
-          SecretWish has paused this wishlist, so nobody can gift from it right now. Contact support if you think this is a mistake.
+          VeilWish has paused this wishlist, so nobody can gift from it right now. Contact support if you think this is a mistake.
         </Notice>
       )}
       {w.items.some((i) => i.claim?.status === "SenderCompleted") && (
@@ -168,7 +168,7 @@ export default function WishlistDetail() {
 
       {payout.hasAccount === false && order.some((i) => i.kind === "Cash" && !i.fulfilled) && (
         <Notice className="mb-4" tone="warning" icon={Landmark} title="Add your bank details for your cash wish">
-          <span className="block">So SecretWish can pay what gifters send straight into your account.</span>
+          <span className="block">So VeilWish can pay what gifters send straight into your account.</span>
           <Button size="sm" className="mt-2" onClick={() => setAskBank(true)}>Add bank details</Button>
         </Notice>
       )}
@@ -186,7 +186,7 @@ export default function WishlistDetail() {
       {order.length === 0 ? (
         <Card className="p-8 text-center">
           <p className="font-display text-xl font-semibold text-plum-900">Your list is empty</p>
-          <p className="mt-1 text-sm text-ink-500">Add anything: gifts from SecretWish, things from any shop (paste the link), or cash.</p>
+          <p className="mt-1 text-sm text-ink-500">Add anything: gifts from VeilWish, things from any shop (paste the link), or cash.</p>
           {!w.closedAt && <Button className="mt-4" icon={Plus} onClick={() => setAdding(true)}>Add wishes</Button>}
         </Card>
       ) : (
@@ -194,7 +194,7 @@ export default function WishlistDetail() {
           <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy} disabled={!!category}>
             <ol className="space-y-2" aria-label="Wishes, most wanted first">
               {items.map((i) => (
-                <SortableWish key={i.id} currency={w.currency ?? "USD"} item={i} rank={order.indexOf(i) + 1} total={order.length} sortable={!category} onEdit={() => setEditItem(i)} onMove={(by) => move(i.id, by)} />
+                <SortableWish key={i.id} locked={!!w.lockedWishes?.includes(i.id)} currency={w.currency ?? "USD"} item={i} rank={order.indexOf(i) + 1} total={order.length} sortable={!category} onEdit={() => setEditItem(i)} onMove={(by) => move(i.id, by)} />
               ))}
             </ol>
           </SortableContext>
@@ -204,13 +204,30 @@ export default function WishlistDetail() {
       <WishlistForm open={editing} onClose={() => setEditing(false)} existing={w} />
       {adding && <AddWishesModal currency={w.currency ?? "USD"} wishlistId={w.id} existingProductIds={order.filter((i) => i.product).map((i) => i.product!.id)} onClose={() => { setAdding(false); payout.reload(); }} />}
       {askBank && <BankDetailsModal onClose={() => { setAskBank(false); payout.reload(); }} />}
-      {editItem && <EditItemModal currency={w.currency ?? "USD"} item={editItem} onClose={() => setEditItem(null)} />}
+      {editItem && <EditItemModal currency={w.currency ?? "USD"} item={editItem} locked={!!w.lockedWishes?.includes(editItem.id)} onClose={() => setEditItem(null)} />}
+      <Modal
+        open={deleting && w.canDelete === false}
+        onClose={() => setDeleting(false)}
+        size="sm"
+        title="This wishlist can't be deleted"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setDeleting(false)}>{w.closedAt ? "OK" : "Not now"}</Button>
+            {!w.closedAt && <Button icon={Lock} onClick={() => { setDeleting(false); setClosing(true); }}>Close it instead</Button>}
+          </>
+        }
+      >
+        <p className="text-sm text-ink-700">
+          Someone is gifting from it or has already paid for a gift, so it&apos;s kept as a record.
+          {w.closedAt ? " It's closed, so nobody can gift from it." : " You can close it, so nobody else can gift from it."}
+        </p>
+      </Modal>
       <ConfirmDialog
-        open={deleting}
+        open={deleting && w.canDelete !== false}
         onClose={() => setDeleting(false)}
         tone="danger"
         title={`Delete “${w.title}”?`}
-        description="The list and its share link will stop working immediately. Gifts already on their way are not affected."
+        description="The list and its share link will stop working immediately."
         confirmLabel="Delete wishlist"
         pending={del.pending}
         error={del.error?.message}
@@ -238,7 +255,7 @@ function WishArt({ item }: { item: WishlistItem }) {
   return <ProductArt emoji={item.kind === "Cash" ? "💸" : "🎁"} tint={item.kind === "Cash" ? "sage" : "lavender"} size="sm" className={cx(item.fulfilled && "opacity-60")} />;
 }
 
-function SortableWish({ item: i, currency, rank, total, sortable, onEdit, onMove }: { item: WishlistItem; currency: string; rank: number; total: number; sortable: boolean; onEdit: () => void; onMove: (by: -1 | 1) => void }) {
+function SortableWish({ item: i, locked, currency, rank, total, sortable, onEdit, onMove }: { item: WishlistItem; locked: boolean; currency: string; rank: number; total: number; sortable: boolean; onEdit: () => void; onMove: (by: -1 | 1) => void }) {
   const { fmtIn } = useSession();
   const fmt = (usd: number | null | undefined) => fmtIn(usd, currency);
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: i.id, disabled: !sortable });
@@ -291,7 +308,7 @@ function SortableWish({ item: i, currency, rank, total, sortable, onEdit, onMove
                 <button type="button" disabled={rank === total} onClick={() => onMove(1)} className="grid size-8 place-items-center rounded-full text-ink-500 hover:bg-ink-100 disabled:opacity-30" aria-label={`Move ${i.name} down`}><ArrowDown className="size-4" /></button>
               </>
             )}
-            <button type="button" onClick={onEdit} className="grid size-8 place-items-center rounded-full text-ink-500 hover:bg-ink-100 hover:text-plum-700" aria-label={`Edit ${i.name}`}><Pencil className="size-4" /></button>
+            <button type="button" onClick={onEdit} className="grid size-8 place-items-center rounded-full text-ink-500 hover:bg-ink-100 hover:text-plum-700" aria-label={locked ? `Why ${i.name} can't be changed` : `Edit ${i.name}`}>{locked ? <Lock className="size-4" /> : <Pencil className="size-4" />}</button>
           </div>
         </div>
       </Card>
@@ -300,7 +317,7 @@ function SortableWish({ item: i, currency, rank, total, sortable, onEdit, onMove
 }
 
 /** Amounts are typed in the wishlist's own currency and stored in USD. */
-function EditItemModal({ item, currency, onClose }: { item: WishlistItem; currency: string; onClose: () => void }) {
+function EditItemModal({ item, currency, locked, onClose }: { item: WishlistItem; currency: string; locked: boolean; onClose: () => void }) {
   const { meta, rate } = useSession();
   const fx = rate(currency);
   const symbol = currencySymbol(currency);
@@ -322,6 +339,15 @@ function EditItemModal({ item, currency, onClose }: { item: WishlistItem; curren
     }),
   );
   const remove = useMutation(async () => { await api(`/recipient/items/${item.id}`, { method: "DELETE" }); return true; });
+  if (locked)
+    return (
+      <Modal open onClose={onClose} size="sm" title={item.name || "Your wish"} footer={<Button onClick={onClose}>OK</Button>}>
+        <Notice tone={item.fulfilled ? "success" : "info"} title={item.fulfilled ? "Someone already gifted this 🎉" : "This wish can't be changed now"}>
+          {item.fulfilled ? "It stays on your list as a record." : "Someone is gifting it or has already paid towards it, so it stays as they saw it."}
+        </Notice>
+        {item.notes && <p className="mt-4 text-sm text-ink-700 italic">“{item.notes}”</p>}
+      </Modal>
+    );
   return (
     <Modal
       open
@@ -334,7 +360,6 @@ function EditItemModal({ item, currency, onClose }: { item: WishlistItem; curren
         </>
       }
     >
-      {item.fulfilled && <Notice className="mb-4" tone="success">Someone already gifted this. 🎉</Notice>}
       <div className="grid gap-4 sm:grid-cols-2">
         {item.kind === "Custom" && (
           <>
@@ -373,7 +398,7 @@ function EditItemModal({ item, currency, onClose }: { item: WishlistItem; curren
   );
 }
 
-/** The owner answers "I've fulfilled this wish" from a sender: yes sends it to SecretWish to confirm; not yet hands it back to the sender. */
+/** The owner answers "I've fulfilled this wish" from a sender: yes sends it to VeilWish to confirm; not yet hands it back to the sender. */
 function ConfirmReceived({ item }: { item: WishlistItem }) {
   const toast = useToast();
   const respond = useMutation((accept: boolean) => api(`/recipient/items/${item.id}/received`, { method: "POST", body: { accept } }));
@@ -381,7 +406,7 @@ function ConfirmReceived({ item }: { item: WishlistItem }) {
     <div className="mt-2 flex flex-wrap items-center gap-2">
       <span className="text-xs text-ink-700">Someone says they&apos;ve fulfilled this. Did you get it?</span>
       <Button size="sm" icon={CheckCircle2} loading={respond.pending} onClick={async () => {
-        if ((await respond.run(true)) !== undefined) toast({ tone: "success", title: "Thanks for confirming", body: "SecretWish will confirm it shortly." });
+        if ((await respond.run(true)) !== undefined) toast({ tone: "success", title: "Thanks for confirming", body: "VeilWish will confirm it shortly." });
       }}>Yes, I got it</Button>
       <Button size="sm" variant="ghost" disabled={respond.pending} onClick={async () => {
         if ((await respond.run(false)) !== undefined) toast({ tone: "info", title: "We've let them know", body: "They keep the wish and can mark it completed again once it arrives." });

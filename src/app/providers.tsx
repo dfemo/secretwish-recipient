@@ -26,7 +26,7 @@ export default function Providers({ children }: { children: ReactNode }) {
             <h1 className="font-display text-4xl leading-tight font-semibold md:text-5xl">
               Wish out loud. <span className="text-gold-400">Stay private.</span>
             </h1>
-            <p className="mt-4 max-w-md text-plum-200">Build wishlists from approved vendors, share them only with the people you choose, and let SecretWish keep every surprise a surprise.</p>
+            <p className="mt-4 max-w-md text-plum-200">Build wishlists from approved vendors, share them only with the people you choose, and let VeilWish keep every surprise a surprise.</p>
           </>
         }
       >

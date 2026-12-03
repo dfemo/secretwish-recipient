@@ -44,7 +44,7 @@ function Discover() {
 
   return (
     <>
-      <PageHeader title="Discover gifts" description="Browse gifts from SecretWish's approved vendors and pick as many as you like for your wishlist. You can still add your own wishes, links and cash too." />
+      <PageHeader title="Discover gifts" description="Browse gifts from VeilWish's approved vendors and pick as many as you like for your wishlist. You can still add your own wishes, links and cash too." />
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <SearchInput value={search} onChange={setSearch} label="Search gifts" placeholder="Search gifts, vendors or categories" className="min-w-[220px] flex-1 sm:flex-none sm:w-80" />
         <label htmlFor="cat" className="sr-only">Category</label>
@@ -144,7 +144,7 @@ function AddToWishlist({ open, picked, preferred, onClose, onAdded }: { open: bo
       open={open}
       onClose={() => { add.setError(null); onClose(); }}
       title="Add to a wishlist"
-      description={`${picked.length} gift${picked.length === 1 ? "" : "s"} picked. Senders gift them from your list; SecretWish delivers to your saved address.`}
+      description={`${picked.length} gift${picked.length === 1 ? "" : "s"} picked. Senders gift them from your list; VeilWish delivers to your saved address.`}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>Keep browsing</Button>

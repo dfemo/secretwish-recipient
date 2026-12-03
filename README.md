@@ -1,8 +1,8 @@
-# SecretWish — Recipient
+# VeilWish — Recipient
 
 A private space to build wishlists, choose who can see them, receive surprises without spoilers and verify gifts with a secret code.
 
-Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Recharts · lucide-react. All data comes from the SecretWish .NET API (`../Backend`).
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Recharts · lucide-react. All data comes from the VeilWish .NET API (`../Backend`).
 
 ## Run
 

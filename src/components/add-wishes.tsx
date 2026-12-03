@@ -34,13 +34,13 @@ const looksLikeUrl = (v: string) => /^https?:\/\/\S+$/i.test(v.trim());
 
 const kinds: { value: Kind; label: string; icon: typeof Gift }[] = [
   { value: "Custom", label: "Something else", icon: Gift },
-  { value: "Catalog", label: "From SecretWish", icon: ShoppingBag },
+  { value: "Catalog", label: "From VeilWish", icon: ShoppingBag },
   { value: "Cash", label: "Cash instead", icon: Banknote },
 ];
 
 /**
  * Add several wishes in one go, like writing a list. Each row is something described in words (with an optional link to a shop
- * like Zara — pasting one fills in the details), a gift from the SecretWish catalogue, or cash instead. Enter adds another row.
+ * like Zara — pasting one fills in the details), a gift from the VeilWish catalogue, or cash instead. Enter adds another row.
  */
 /** Prices and cash amounts are typed in the wishlist's currency and sent to the API in USD. */
 export function AddWishesModal({ wishlistId, currency, existingProductIds, onClose }: { wishlistId: string; currency: string; existingProductIds: string[]; onClose: () => void }) {
@@ -139,7 +139,7 @@ export function AddWishesModal({ wishlistId, currency, existingProductIds, onClo
       onClose={onClose}
       size="xl"
       title="Add wishes"
-      description="Write your list: anything from any shop, gifts from SecretWish vendors, or cash. Press Enter for the next one."
+      description="Write your list: anything from any shop, gifts from VeilWish vendors, or cash. Press Enter for the next one."
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
@@ -217,7 +217,7 @@ export function AddWishesModal({ wishlistId, currency, existingProductIds, onClo
               <div className="grid gap-2 sm:grid-cols-[12rem_1fr]">
                 <Input id={`wish-${r.key}`} aria-label={`Amount (${symbol})`} placeholder={`${symbol} amount`} inputMode="decimal" value={r.amount} onChange={(e) => update(r.key, { amount: e.target.value.replace(/[^\d.]/g, "") })} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addRow(r.key, "Custom"); } }} />
                 <Input aria-label="What it's for, optional" placeholder="What it's for (optional), e.g. saving for a trip" maxLength={500} value={r.notes} onChange={(e) => update(r.key, { notes: e.target.value })} />
-                <p className="text-xs text-ink-500 sm:col-span-2">Gifters send money through SecretWish; you'll add your bank details to receive it.</p>
+                <p className="text-xs text-ink-500 sm:col-span-2">Gifters send money through VeilWish; you'll add your bank details to receive it.</p>
               </div>
             )}
 
@@ -259,7 +259,7 @@ function CatalogPicker({ inputId, exclude, onPick }: { inputId: string; exclude:
     <div>
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400" aria-hidden />
-        <Input id={inputId} className="pl-9" placeholder="Search SecretWish gifts" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <Input id={inputId} className="pl-9" placeholder="Search VeilWish gifts" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
       {loading && <Spinner />}
       <ul className="mt-2 grid gap-1 sm:grid-cols-2">

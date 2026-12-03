@@ -15,7 +15,7 @@ export function CashWaitingBanner({ className }: { className?: string }) {
   if (!useCashWaiting()) return null;
   return (
     <Notice className={className} tone="warning" icon={Banknote} title="You have a cash gift waiting">
-      Add your bank details so SecretWish can send it to you.
+      Add your bank details so VeilWish can send it to you.
       <div className="mt-2">
         <ButtonLink href="/gifts?tab=cash" size="sm" variant="gold">Add bank details</ButtonLink>
       </div>

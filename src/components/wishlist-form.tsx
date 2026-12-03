@@ -12,7 +12,7 @@ import type { Allowance, Wishlist } from "@/lib/types";
 export const visibilityOptions = [
   { v: "Private", icon: Lock, title: "Private", body: "Only you can see it." },
   { v: "Link", icon: Link2, title: "Anyone with the link", body: "Share a private link with chosen people." },
-  { v: "Public", icon: Globe2, title: "Publicly discoverable", body: "Senders can find it in SecretWish." },
+  { v: "Public", icon: Globe2, title: "Publicly discoverable", body: "Senders can find it in VeilWish." },
 ] as const;
 
 const occasions = ["Birthday", "Wedding", "Anniversary", "Graduation", "Housewarming", "Baby shower", "Just because"];
@@ -129,7 +129,7 @@ export function WishlistForm({ open, onClose, existing, onSaved }: { open: boole
           <div className="sm:col-span-2">
             <label className="flex items-start gap-3 rounded-xl bg-gold-100/60 p-3 text-[13px]">
               <input type="checkbox" className="mt-0.5 accent-plum-700" checked={f.confirmPublic} onChange={(e) => setF({ ...f, confirmPublic: e.target.checked })} />
-              <span>I understand this wishlist&apos;s title, first name, city and items will be discoverable by SecretWish senders. My address is never shown.</span>
+              <span>I understand this wishlist&apos;s title, first name, city and items will be discoverable by VeilWish senders. My address is never shown.</span>
             </label>
             {errors.confirmPublic && <p className="mt-1 text-xs font-medium text-danger-700" role="alert">{errors.confirmPublic}</p>}
           </div>
@@ -138,8 +138,8 @@ export function WishlistForm({ open, onClose, existing, onSaved }: { open: boole
           <Switch
             checked={f.deliverViaHub}
             onChange={(v) => setF({ ...f, deliverViaHub: v })}
-            label="SecretWish delivers my gifts"
-            description="Vendors bring your gifts to the SecretWish hub; we check them and deliver them to you together. Lists with gifts from several vendors always work this way."
+            label="VeilWish delivers my gifts"
+            description="Vendors bring your gifts to the VeilWish hub; we check them and deliver them to you together. Lists with gifts from several vendors always work this way."
           />
         </div>
         {serverError && <Notice tone="danger" className="sm:col-span-2">{serverError}</Notice>}

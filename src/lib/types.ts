@@ -1,4 +1,4 @@
-/** One wish. Catalog = an approved SecretWish gift; Custom = anything else, described and/or linked; Cash = money instead. */
+/** One wish. Catalog = an approved VeilWish gift; Custom = anything else, described and/or linked; Cash = money instead. */
 export type WishlistItem = {
   id: string;
   kind: "Catalog" | "Custom" | "Cash";
@@ -20,7 +20,7 @@ export type WishlistItem = {
   cashRemainingUsd?: number | null;
   partial?: boolean;
   /** One sender per wish. status: Open → Claimed (someone is gifting it) → SenderCompleted (they say it's done; confirm it) →
-   * RecipientConfirmed (waiting for SecretWish) → Confirmed (fulfilled). You never see who the sender is. */
+   * RecipientConfirmed (waiting for VeilWish) → Confirmed (fulfilled). You never see who the sender is. */
   claim?: {
     state: "Open" | "Taken" | "Fulfilled";
     status: "Open" | "Claimed" | "SenderCompleted" | "RecipientConfirmed" | "Confirmed" | null;
@@ -45,18 +45,21 @@ export type Wishlist = {
   createdAt: string;
   /** A birthday list: one a year, dated for your birthday. */
   isBirthday?: boolean;
-  /** Paused by SecretWish: nobody can gift from it. */
+  /** Paused by VeilWish: nobody can gift from it. */
   blacklisted?: boolean;
-  /** The owner asked SecretWish to deliver their gifts; viaHub is whether it does (also when gifts come from several vendors). */
+  /** The owner asked VeilWish to deliver their gifts; viaHub is whether it does (also when gifts come from several vendors). */
   deliverViaHub?: boolean;
   viaHub?: boolean;
-  /** Set once the list is closed (by its owner, for good, or by SecretWish): nobody can gift from it. */
+  /** Set once the list is closed (by its owner, for good, or by VeilWish): nobody can gift from it. */
   closedAt?: string | null;
-  /** Thanks / NoLongerNeeded when the owner closed it (with their message), Staff when SecretWish did. */
+  /** Thanks / NoLongerNeeded when the owner closed it (with their message), Staff when VeilWish did. */
   closure?: { kind: "Thanks" | "NoLongerNeeded" | "Staff"; note: string | null; showPublicly: boolean } | null;
   /** Gifts received (orders and cash, including cash for the list as a whole). */
   gifts?: number | null;
   cashGifts?: number | null;
+  /** Wishes someone is gifting or has paid towards: they can't be changed or removed, and the list can only be closed. */
+  lockedWishes?: string[] | null;
+  canDelete?: boolean;
   items: WishlistItem[];
 };
 

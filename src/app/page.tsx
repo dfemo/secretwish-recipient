@@ -8,6 +8,7 @@ import { useSession } from "@/shared/lib/session";
 import { date, timeAgo } from "@/shared/lib/format";
 import { Avatar, Button, ButtonLink, Card, CardHeader, cx, ErrorState, PageSkeleton, ProductArt, StatusBadge, useGreeting } from "@/shared/ui/primitives";
 import { useToast } from "@/shared/ui/overlay";
+import { TotalCard, type GiftTotal } from "@/shared/ui/total-card";
 import { WishlistForm } from "@/components/wishlist-form";
 import { CashWaitingBanner } from "@/components/cash-waiting";
 import { WishlistCover } from "@/components/wishlist-cover";
@@ -17,6 +18,7 @@ type Home = {
   user: { name: string; city: string; hasAddress: boolean };
   /** gifted: wishes ticked off; received: every paid gift, including cash for a list as a whole. */
   stats: { wishlists: number; items: number; gifted: number; received: number; cashReceived: number; shared: number };
+  totals?: GiftTotal;
   wishlists: Wishlist[];
   recentItems: { id: string; wishlist: string; wishlistId: string; addedAt: string; fulfilled: boolean; product: { name: string; emoji: string; tint: string; image?: string | null; priceUsd: number } }[];
   gifts: GiftT[];
@@ -58,6 +60,8 @@ export default function RecipientHome() {
           ))}
         </div>
       </section>
+
+      {data.totals && <TotalCard className="mx-auto w-full max-w-lg" label="Total received" total={data.totals} countLabel="Arrived" name={data.user.name} note="Cash sent to you and gifts that have arrived. Gifts with a hidden price aren't in the amount." />}
 
       {!data.user.hasAddress && (
         <Link href="/privacy" className="block rounded-2xl bg-gold-100 px-5 py-4 text-sm font-semibold text-gold-700">

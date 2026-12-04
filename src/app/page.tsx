@@ -47,21 +47,22 @@ export default function RecipientHome() {
   return (
     <div className="space-y-10">
       <CashWaitingBanner />
-      <section className="flex flex-col items-center text-center">
-        <Avatar name={data.user.name} size={104} className="ring-4 ring-gold-300/60" />
-        {today && <p className="mt-4 text-xs font-medium text-ink-500">{today}</p>}
-        <h1 className={cx("font-display text-4xl font-semibold tracking-tight text-plum-900", !today && "mt-4")}>{greeting}</h1>
-        <p className="text-sm text-ink-500">{data.user.city} · {data.stats.wishlists} wishlists · {data.stats.received} gift{data.stats.received === 1 ? "" : "s"} received{data.stats.cashReceived > 0 && ` (${data.stats.cashReceived} cash)`}{data.stats.gifted > 0 && ` · ${data.stats.gifted} wish${data.stats.gifted === 1 ? "" : "es"} come true`}</p>
-        <div className="mt-5 inline-flex rounded-2xl bg-white p-1 shadow-[var(--shadow-card)]" role="tablist">
-          {(["lists", "gifts"] as const).map((t) => (
-            <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={cx("rounded-xl px-6 py-2 text-sm font-semibold", tab === t ? "bg-plum-800 text-ivory-50" : "text-ink-500 hover:text-ink-900")}>
-              {t === "lists" ? "My lists" : "Gift activity"}
-            </button>
-          ))}
+      <section className={cx("grid items-center gap-8", data.totals && "md:grid-cols-[minmax(0,1fr)_minmax(0,380px)] lg:gap-12")}>
+        <div className="min-w-0">
+          <Avatar name={data.user.name} size={72} className="ring-4 ring-gold-300/60" />
+          {today && <p className="mt-4 text-xs font-medium text-ink-500">{today}</p>}
+          <h1 className={cx("font-display text-3xl font-semibold tracking-tight text-plum-900", !today && "mt-4")}>{greeting}</h1>
+          <p className="mt-1 text-sm text-ink-500">{data.user.city} · {data.stats.wishlists} wishlists · {data.stats.received} gift{data.stats.received === 1 ? "" : "s"} received{data.stats.cashReceived > 0 && ` (${data.stats.cashReceived} cash)`}{data.stats.gifted > 0 && ` · ${data.stats.gifted} wish${data.stats.gifted === 1 ? "" : "es"} come true`}</p>
+          <div className="mt-5 inline-flex rounded-2xl bg-white p-1 shadow-[var(--shadow-card)]" role="tablist">
+            {(["lists", "gifts"] as const).map((t) => (
+              <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={cx("rounded-xl px-6 py-2 text-sm font-semibold", tab === t ? "bg-plum-800 text-ivory-50" : "text-ink-500 hover:text-ink-900")}>
+                {t === "lists" ? "My lists" : "Gift activity"}
+              </button>
+            ))}
+          </div>
         </div>
+        {data.totals && <TotalCard label="Total received" total={data.totals} countLabel="Arrived" name={data.user.name} note="Cash sent to you and gifts that have arrived. Gifts with a hidden price aren't in the amount." />}
       </section>
-
-      {data.totals && <TotalCard className="mx-auto w-full max-w-lg" label="Total received" total={data.totals} countLabel="Arrived" name={data.user.name} note="Cash sent to you and gifts that have arrived. Gifts with a hidden price aren't in the amount." />}
 
       {!data.user.hasAddress && (
         <Link href="/privacy" className="block rounded-2xl bg-gold-100 px-5 py-4 text-sm font-semibold text-gold-700">

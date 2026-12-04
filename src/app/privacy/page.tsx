@@ -7,6 +7,7 @@ import { Button, Card, CardHeader, Field, Notice, PageHeader, Select, Textarea }
 import { NotificationPreferences, ProfileDetails, SupportCenter } from "@/shared/ui/account";
 import { useToast } from "@/shared/ui/overlay";
 import { BankDetailsCard } from "@/components/bank-details";
+import { PlanCard } from "@/components/plan";
 
 export default function PrivacyPage() {
   const toast = useToast();
@@ -25,7 +26,10 @@ export default function PrivacyPage() {
         <NotificationPreferences forRecipient orderHint="When something special is on its way to you." />
       </div>
 
-      <BankDetailsCard className="mt-6" />
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+        <PlanCard />
+        <BankDetailsCard />
+      </div>
 
       <Card className="mt-6">
         <CardHeader title="Report something" description="Suspicious messages, unwanted gifts or anything that doesn't feel right. Reports go straight to our safety team." />

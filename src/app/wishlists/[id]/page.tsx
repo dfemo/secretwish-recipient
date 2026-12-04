@@ -406,12 +406,14 @@ function EditItemModal({ item, currency, locked, onClose }: { item: WishlistItem
 /** The owner answers "I've fulfilled this wish" from a sender: yes sends it to VeilWish to confirm; not yet hands it back to the sender. */
 function ConfirmReceived({ item }: { item: WishlistItem }) {
   const toast = useToast();
-  const respond = useMutation((accept: boolean) => api(`/recipient/items/${item.id}/received`, { method: "POST", body: { accept } }));
+  const respond = useMutation((accept: boolean) => api<{ status: string }>(`/recipient/items/${item.id}/received`, { method: "POST", body: { accept } }));
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2">
       <span className="text-xs text-ink-700">Someone says they&apos;ve fulfilled this. Did you get it?</span>
       <Button size="sm" icon={CheckCircle2} loading={respond.pending} onClick={async () => {
-        if ((await respond.run(true)) !== undefined) toast({ tone: "success", title: "Thanks for confirming", body: "VeilWish will confirm it shortly." });
+        // Cash that has already been sent is fulfilled straight away; anything else waits for VeilWish.
+        const r = await respond.run(true);
+        if (r) toast({ tone: "success", title: "Thanks for confirming", body: r.status === "Confirmed" ? "This wish is now fulfilled." : "VeilWish will confirm it shortly." });
       }}>Yes, I got it</Button>
       <Button size="sm" variant="ghost" disabled={respond.pending} onClick={async () => {
         if ((await respond.run(false)) !== undefined) toast({ tone: "info", title: "We've let them know", body: "They keep the wish and can mark it completed again once it arrives." });

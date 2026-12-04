@@ -7,6 +7,7 @@ import { api, ApiError, useApi, useMutation } from "@/shared/lib/api";
 import { date } from "@/shared/lib/format";
 import { Button, cx, Field, Input, Notice, Select, Switch, Textarea } from "@/shared/ui/primitives";
 import { Modal, useToast } from "@/shared/ui/overlay";
+import { WithPlansLink } from "@/components/plan";
 import type { Allowance, Wishlist } from "@/lib/types";
 
 export const visibilityOptions = [
@@ -80,7 +81,7 @@ export function WishlistForm({ open, onClose, existing, onSaved }: { open: boole
             {allowance.yearlyLimit != null && ` · ${allowance.yearlyLeft} of ${allowance.yearlyLimit} this year until you send a gift`}.
           </p>
         )}
-        {blocked && <Notice tone="warning" className="sm:col-span-2">{blocked}</Notice>}
+        {blocked && <Notice tone="warning" className="sm:col-span-2"><WithPlansLink text={blocked} /></Notice>}
         <Field label="Title" required className="sm:col-span-2" error={errors.title}>
           {(id, d) => <Input id={id} aria-describedby={d} aria-invalid={!!errors.title} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="My 30th birthday" />}
         </Field>
@@ -142,7 +143,7 @@ export function WishlistForm({ open, onClose, existing, onSaved }: { open: boole
             description="Vendors bring your gifts to the VeilWish hub; we check them and deliver them to you together. Lists with gifts from several vendors always work this way."
           />
         </div>
-        {serverError && <Notice tone="danger" className="sm:col-span-2">{serverError}</Notice>}
+        {serverError && <Notice tone="danger" className="sm:col-span-2"><WithPlansLink text={serverError} /></Notice>}
       </div>
     </Modal>
   );

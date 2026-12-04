@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ArrowRight, Copy, Gift, Lock, Plus, ShieldCheck } from "lucide-react";
 import { useApi } from "@/shared/lib/api";
 import { useSession } from "@/shared/lib/session";
-import { date, timeAgo } from "@/shared/lib/format";
+import { date, timeAgo, type TypedAmount } from "@/shared/lib/format";
 import { Avatar, Button, ButtonLink, Card, CardHeader, cx, ErrorState, PageSkeleton, ProductArt, StatusBadge, useGreeting } from "@/shared/ui/primitives";
 import { useToast } from "@/shared/ui/overlay";
 import { TotalCard, type GiftTotal } from "@/shared/ui/total-card";
@@ -20,7 +20,7 @@ type Home = {
   stats: { wishlists: number; items: number; gifted: number; received: number; cashReceived: number; shared: number };
   totals?: GiftTotal;
   wishlists: Wishlist[];
-  recentItems: { id: string; wishlist: string; wishlistId: string; addedAt: string; fulfilled: boolean; product: { name: string; emoji: string; tint: string; image?: string | null; priceUsd: number } }[];
+  recentItems: { id: string; wishlist: string; wishlistId: string; addedAt: string; fulfilled: boolean; product: { name: string; emoji: string; tint: string; image?: string | null; priceUsd: number; typed?: TypedAmount } }[];
   gifts: GiftT[];
 };
 
@@ -28,7 +28,7 @@ export default function RecipientHome() {
   const { data, error, loading, reload } = useApi<Home>("/recipient/home");
   const [creating, setCreating] = useState(false);
   const [tab, setTab] = useState<"lists" | "gifts">("lists");
-  const { fmt, persona } = useSession();
+  const { fmt, fmtWish, persona } = useSession();
   const { greeting, today } = useGreeting(persona.name);
   const toast = useToast();
   if (loading) return <PageSkeleton />;
@@ -102,7 +102,7 @@ export default function RecipientHome() {
                         <Link href={`/wishlists/${i.wishlistId}`} className="hover:underline">{i.wishlist}</Link> · {timeAgo(i.addedAt)}
                       </p>
                     </div>
-                    <span className="text-sm font-semibold tabular">{fmt(i.product.priceUsd)}</span>
+                    <span className="text-sm font-semibold tabular">{fmtWish(i.product.priceUsd, i.product.typed)}</span>
                   </li>
                 ))}
               </ul>

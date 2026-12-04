@@ -42,7 +42,7 @@ const kinds: { value: Kind; label: string; icon: typeof Gift }[] = [
  * Add several wishes in one go, like writing a list. Each row is something described in words (with an optional link to a shop
  * like Zara — pasting one fills in the details), a gift from the VeilWish catalogue, or cash instead. Enter adds another row.
  */
-/** Prices and cash amounts are typed in the wishlist's currency and sent to the API in USD. */
+/** Prices and cash amounts are typed in the wishlist's currency and sent as typed; the API works out the USD amounts. */
 export function AddWishesModal({ wishlistId, currency, existingProductIds, onClose }: { wishlistId: string; currency: string; existingProductIds: string[]; onClose: () => void }) {
   const { meta, rate } = useSession();
   const toast = useToast();
@@ -53,7 +53,7 @@ export function AddWishesModal({ wishlistId, currency, existingProductIds, onClo
   const focusKey = useRef<number | null>(null);
   const fx = rate(currency);
   const symbol = currencySymbol(currency);
-  const toUsd = (v: string) => (v.trim() === "" ? null : Math.round((Number(v) / fx) * 100) / 100);
+  const typed = (v: string) => (v.trim() === "" ? null : Number(v));
 
   const update = (key: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const addRow = (after?: number, kind?: Kind) => {
@@ -74,12 +74,12 @@ export function AddWishesModal({ wishlistId, currency, existingProductIds, onClo
     if (!looksLikeUrl(url)) return;
     update(key, { previewing: true });
     try {
-      const p = await api<{ title: string | null; imageUrl: string | null; priceUsd: number | null }>("/recipient/link-preview", { method: "POST", body: { url } });
+      const p = await api<{ title: string | null; imageUrl: string | null; priceUsd: number | null; price?: number | null; currency?: string | null }>("/recipient/link-preview", { method: "POST", body: { url } });
       setRows((rs) => rs.map((r) => r.key !== key ? r : {
         ...r, previewing: false,
         title: r.title || p.title || "",
         imageUrl: p.imageUrl ?? r.imageUrl,
-        price: r.price || (p.priceUsd ? String(Math.round(p.priceUsd * fx)) : ""),
+        price: r.price || (p.price && p.currency === currency ? String(p.price) : p.priceUsd ? String(Math.round(p.priceUsd * fx)) : ""),
       }));
     } catch {
       update(key, { previewing: false });
@@ -95,8 +95,8 @@ export function AddWishesModal({ wishlistId, currency, existingProductIds, onClo
           r.kind === "Catalog"
             ? { kind: "Catalog", productId: r.product!.id, notes: r.notes }
             : r.kind === "Cash"
-              ? { kind: "Cash", cashAmountUsd: toUsd(r.amount), notes: r.notes }
-              : { kind: "Custom", title: r.title.trim() || r.url.trim(), url: r.url.trim() || null, imageUrl: r.imageUrl || null, estimatedPriceUsd: toUsd(r.price), categoryId: r.categoryId || null, notes: r.notes },
+              ? { kind: "Cash", amount: typed(r.amount), currency, notes: r.notes }
+              : { kind: "Custom", title: r.title.trim() || r.url.trim(), url: r.url.trim() || null, imageUrl: r.imageUrl || null, amount: typed(r.price), currency, categoryId: r.categoryId || null, notes: r.notes },
         ),
       },
     }),

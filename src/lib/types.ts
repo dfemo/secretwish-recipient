@@ -1,3 +1,5 @@
+import type { TypedAmount } from "@/shared/lib/format";
+
 /** One wish. Catalog = an approved VeilWish gift; Custom = anything else, described and/or linked; Cash = money instead. */
 export type WishlistItem = {
   id: string;
@@ -15,6 +17,7 @@ export type WishlistItem = {
   imageUrl: string | null;
   estimatedPriceUsd: number | null;
   cashAmountUsd: number | null;
+  typed?: TypedAmount;
   /** Cash wishes: how much people have sent so far and what's still to come (several people can share one). */
   cashRaisedUsd?: number | null;
   cashRemainingUsd?: number | null;

@@ -9,7 +9,7 @@ import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from "@dnd-kit/utilities";
 import { api, useApi, useMutation } from "@/shared/lib/api";
 import { useSession } from "@/shared/lib/session";
-import { currencySymbol } from "@/shared/lib/format";
+import { currencySymbol, wishAmount } from "@/shared/lib/format";
 import { date } from "@/shared/lib/format";
 import { Badge, Button, ButtonLink, Card, cx, ErrorState, Field, Input, Notice, PageSkeleton, ProductArt, Select, StatusBadge, Textarea } from "@/shared/ui/primitives";
 import { ConfirmDialog, Modal, useToast } from "@/shared/ui/overlay";
@@ -256,8 +256,8 @@ function WishArt({ item }: { item: WishlistItem }) {
 }
 
 function SortableWish({ item: i, locked, currency, rank, total, sortable, onEdit, onMove }: { item: WishlistItem; locked: boolean; currency: string; rank: number; total: number; sortable: boolean; onEdit: () => void; onMove: (by: -1 | 1) => void }) {
-  const { fmtIn } = useSession();
-  const fmt = (usd: number | null | undefined) => fmtIn(usd, currency);
+  const { fmtWish } = useSession();
+  const fmt = (usd: number | null | undefined) => fmtWish(usd, i.typed, currency);
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: i.id, disabled: !sortable });
   const price = i.product?.priceUsd ?? i.cashAmountUsd ?? i.estimatedPriceUsd;
   return (
@@ -316,25 +316,30 @@ function SortableWish({ item: i, locked, currency, rank, total, sortable, onEdit
   );
 }
 
-/** Amounts are typed in the wishlist's own currency and stored in USD. */
+/** Amounts are typed in the wishlist's own currency and kept as typed. */
 function EditItemModal({ item, currency, locked, onClose }: { item: WishlistItem; currency: string; locked: boolean; onClose: () => void }) {
   const { meta, rate } = useSession();
   const fx = rate(currency);
   const symbol = currencySymbol(currency);
-  const shown = (usd: number | null) => (usd == null ? "" : String(Math.round(usd * fx * 100) / 100));
-  const toUsd = (v: string) => (v.trim() === "" ? null : Math.round((Number(v) / fx) * 100) / 100);
+  const shown = (usd: number | null) => (usd == null ? "" : String(Math.round(wishAmount(usd, item.typed, currency, fx) * 100) / 100));
   const [form, setForm] = useState({
     notes: item.notes, quantity: item.quantity, category: item.category, categoryId: item.categoryId ?? "",
     title: item.kind === "Custom" ? item.name : "", url: item.url ?? "", price: shown(item.estimatedPriceUsd), amount: shown(item.cashAmountUsd),
     imageUrl: item.imageUrl ?? "",
   });
+  // An amount that isn't touched is saved back exactly as it was, even if the list's currency has changed since.
+  const amount = () => {
+    const [value, usd] = item.kind === "Cash" ? [form.amount, item.cashAmountUsd] : [form.price, item.estimatedPriceUsd];
+    if (value === shown(usd)) return item.typed ? { amount: item.typed.amount, currency: item.typed.currency } : { estimatedPriceUsd: item.estimatedPriceUsd, cashAmountUsd: item.cashAmountUsd };
+    return { amount: value.trim() === "" ? null : Number(value), currency };
+  };
   const toast = useToast();
   const save = useMutation(() =>
     api(`/recipient/items/${item.id}`, {
       method: "PUT",
       body: {
         notes: form.notes, quantity: form.quantity, category: form.category, categoryId: form.categoryId || null,
-        title: form.title, url: form.url || null, imageUrl: form.imageUrl || null, estimatedPriceUsd: toUsd(form.price), cashAmountUsd: toUsd(form.amount),
+        title: form.title, url: form.url || null, imageUrl: form.imageUrl || null, ...amount(),
       },
     }),
   );

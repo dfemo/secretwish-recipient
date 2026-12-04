@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Banknote, CheckCircle2, Heart, Landmark } from "lucide-react";
+import { Banknote, CheckCircle2, Heart } from "lucide-react";
 import { api, useApi, useMutation, usePagedApi } from "@/shared/lib/api";
 import { useSession } from "@/shared/lib/session";
 import { date } from "@/shared/lib/format";
 import { Badge, Button, Card, CardHeader, EmptyState, ErrorState, Field, Notice, Spinner, Textarea } from "@/shared/ui/primitives";
 import { PagedFooter } from "@/shared/ui/data";
 import { Modal, useToast } from "@/shared/ui/overlay";
-import { BankDetailsForm, type PayoutAccount } from "./bank-details";
+import { BankDetailsForm, CHOOSE_BANK_AGAIN, PayoutAccountSummary, useNeedsBank, type PayoutAccount } from "./bank-details";
 
 type CashGift = {
   id: string; reference: string; amountUsd: number; message: string; status: string; createdAt: string; paidOutAt: string | null; from: string;
@@ -128,9 +128,7 @@ function ConfirmReceipt({ gift, onClose, onDone }: { gift: CashGift | null; onCl
 function PayoutAccountCard({ highlight, onSaved }: { highlight: boolean; onSaved: () => void }) {
   const { data: account, loading, reload } = useApi<PayoutAccount>("/recipient/payout-account");
   const [editing, setEditing] = useState(false);
-  // Details typed in before bank checks existed need the bank picked from the list once, so money can be sent to them.
-  const { data: banks } = useApi<{ engine: string | null }>("/payments/banks?country=NG");
-  const needsBank = !!account?.needsBankCode && !!banks?.engine;
+  const needsBank = useNeedsBank(account);
   const showForm = editing || (!loading && !account);
   return (
     // While cash is waiting, the card comes first on phones (beside the list on wide screens).
@@ -139,16 +137,9 @@ function PayoutAccountCard({ highlight, onSaved }: { highlight: boolean; onSaved
       <div className="p-5 pt-0">
         {highlight && <Notice className="mb-4" tone="warning">Someone sent you cash. Add your bank details to receive it.</Notice>}
         {loading && <Spinner />}
-        {needsBank && !editing && <Notice className="mb-4" tone="warning">Please choose your bank again from the list so we can send money to this account.</Notice>}
+        {needsBank && !editing && <Notice className="mb-4" tone="warning">{CHOOSE_BANK_AGAIN}</Notice>}
         {account && !editing && (
-          <div className="flex items-center gap-3">
-            <Landmark className="size-6 text-plum-700" aria-hidden />
-            <div className="flex-1">
-              <p className="font-semibold">{account.bankName} {account.accountNumber}</p>
-              <p className="text-xs text-ink-500">{account.accountName}{account.verified ? " · confirmed by your bank" : ""}</p>
-            </div>
-            <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>Change</Button>
-          </div>
+          <PayoutAccountSummary account={account} action={<Button size="sm" variant="secondary" onClick={() => setEditing(true)}>Change</Button>} />
         )}
         {showForm && (
           <BankDetailsForm

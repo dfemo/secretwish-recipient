@@ -6,6 +6,7 @@ import { api, useMutation } from "@/shared/lib/api";
 import { Button, Card, CardHeader, Field, Notice, PageHeader, Select, Textarea } from "@/shared/ui/primitives";
 import { NotificationPreferences, ProfileDetails, SupportCenter } from "@/shared/ui/account";
 import { useToast } from "@/shared/ui/overlay";
+import { BankDetailsCard } from "@/components/bank-details";
 
 export default function PrivacyPage() {
   const toast = useToast();
@@ -23,6 +24,8 @@ export default function PrivacyPage() {
         />
         <NotificationPreferences forRecipient orderHint="When something special is on its way to you." />
       </div>
+
+      <BankDetailsCard className="mt-6" />
 
       <Card className="mt-6">
         <CardHeader title="Report something" description="Suspicious messages, unwanted gifts or anything that doesn't feel right. Reports go straight to our safety team." />

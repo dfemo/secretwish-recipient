@@ -18,7 +18,7 @@ import { AddWishesModal } from "@/components/add-wishes";
 import { WishPhotoPicker } from "@/components/wish-photo";
 import { BankDetailsModal, usePayoutAccount } from "@/components/bank-details";
 import { CloseWishlistModal } from "@/components/close-wishlist";
-import { shareLink, type Wishlist, type WishlistItem } from "@/lib/types";
+import { linkDoneReason, shareLink, type Wishlist, type WishlistItem } from "@/lib/types";
 
 export default function WishlistDetail() {
   const { id } = useParams<{ id: string }>();
@@ -50,6 +50,7 @@ export default function WishlistDetail() {
   if (error || !w) return <ErrorState error={error} onRetry={reload} />;
   const items = order.filter((i) => !category || i.category === category);
   const link = shareLink(w.shareToken);
+  const done = linkDoneReason(w);
 
   /** Optimistically shows the new order, then saves it; puts it back if saving fails. */
   async function saveOrder(next: WishlistItem[]) {
@@ -144,11 +145,11 @@ export default function WishlistDetail() {
             <p className="text-sm font-semibold">{w.visibility === "Public" ? "Public — discoverable by senders, and shareable by link" : "Anyone with this link can view and gift from this list"}</p>
             <div className="flex flex-wrap gap-2">
               <label htmlFor="share" className="sr-only">Share link</label>
-              <Input id="share" readOnly value={link} className="min-w-[240px] flex-1 font-mono text-xs" onFocus={(e) => e.currentTarget.select()} />
-              <Button icon={Copy} onClick={async () => { try { await navigator.clipboard.writeText(link); toast({ tone: "success", title: "Link copied" }); } catch { toast({ tone: "error", title: "Copy failed — select the link manually" }); } }}>Copy</Button>
-              <Button variant="secondary" icon={RefreshCw} onClick={() => setRotating(true)}>New link</Button>
+              <Input id="share" readOnly disabled={!!done} value={link} className={cx("min-w-[240px] flex-1 font-mono text-xs", done && "cursor-not-allowed border-ink-200 !bg-ink-100 text-ink-400 select-none")} onFocus={(e) => e.currentTarget.select()} />
+              <Button icon={Copy} disabled={!!done} onClick={async () => { try { await navigator.clipboard.writeText(link); toast({ tone: "success", title: "Link copied" }); } catch { toast({ tone: "error", title: "Copy failed — select the link manually" }); } }}>Copy</Button>
+              <Button variant="secondary" icon={RefreshCw} disabled={!!done} onClick={() => setRotating(true)}>New link</Button>
             </div>
-            <p className="text-xs text-ink-500">Senders see your first name and city only. Your address stays private.</p>
+            <p className="text-xs text-ink-500">{done ? `${done}, so the link can't be copied any more.` : "Senders see your first name and city only. Your address stays private."}</p>
           </div>
         )}
       </Card>

@@ -12,7 +12,7 @@ import { TotalCard, type GiftTotal } from "@/shared/ui/total-card";
 import { WishlistForm } from "@/components/wishlist-form";
 import { CashWaitingBanner } from "@/components/cash-waiting";
 import { WishlistCover } from "@/components/wishlist-cover";
-import { shareLink, type Gift as GiftT, type Wishlist } from "@/lib/types";
+import { linkDoneReason, shareLink, type Gift as GiftT, type Wishlist } from "@/lib/types";
 
 type Home = {
   user: { name: string; city: string; hasAddress: boolean };
@@ -112,15 +112,18 @@ export default function RecipientHome() {
               <CardHeader title="Sharing" description="Lists people can open" />
               <ul className="space-y-2 px-5 pb-5">
                 {shared.length === 0 && <li className="text-sm text-ink-500">All your lists are private.</li>}
-                {shared.map((w) => (
-                  <li key={w.id} className="flex items-center justify-between gap-2 rounded-xl bg-ink-50 px-3 py-2">
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-semibold">{w.title}</span>
-                      <StatusBadge status={w.visibility} />
-                    </span>
-                    <Button size="sm" variant="secondary" icon={Copy} onClick={() => copy(w.shareToken)}>Copy link</Button>
-                  </li>
-                ))}
+                {shared.map((w) => {
+                  const done = linkDoneReason(w);
+                  return (
+                    <li key={w.id} className={cx("flex items-center justify-between gap-2 rounded-xl px-3 py-2", done ? "bg-ink-100 text-ink-400" : "bg-ink-50")}>
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold">{w.title}</span>
+                        {done ? <span className="text-xs">{done}</span> : <StatusBadge status={w.visibility} />}
+                      </span>
+                      <Button size="sm" variant="secondary" icon={Copy} disabled={!!done} onClick={() => copy(w.shareToken)}>Copy link</Button>
+                    </li>
+                  );
+                })}
               </ul>
               <div className="mx-5 mb-5 flex gap-3 rounded-xl bg-plum-50 p-3 text-[13px] text-plum-800">
                 <ShieldCheck className="size-5 shrink-0" aria-hidden />

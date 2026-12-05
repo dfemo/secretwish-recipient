@@ -88,3 +88,7 @@ export type Allowance = {
 
 export const SENDER_URL = process.env.NEXT_PUBLIC_SENDER_URL ?? "http://localhost:3002";
 export const shareLink = (token: string) => `${SENDER_URL}/w/${token}`;
+
+/** Why a list's link shouldn't be shared any more: it's closed, or every wish on it has been gifted. Null while it's still open. */
+export const linkDoneReason = (w: Pick<Wishlist, "closedAt" | "items">) =>
+  w.closedAt ? "This list is closed" : w.items?.length && w.items.every((i) => i.fulfilled) ? "Every wish has been gifted" : null;

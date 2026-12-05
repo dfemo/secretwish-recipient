@@ -90,7 +90,8 @@ export default function WishlistDetail() {
           </Notice>
         ) : (
           <Notice className="mb-5" tone="warning" title="VeilWish closed this wishlist">
-            Since {date(w.closedAt)}, nobody can send gifts from it. Contact support if you think this is a mistake.
+            {w.closure?.note && <span className="block font-display text-base italic">“{w.closure.note}”</span>}
+            <span className={cx("block", w.closure?.note && "mt-1 text-xs")}>Since {date(w.closedAt)}, nobody can send gifts from it. Contact support if you think this is a mistake.</span>
           </Notice>
         ))}
       <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
